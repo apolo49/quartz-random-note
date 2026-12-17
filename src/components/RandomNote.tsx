@@ -4,6 +4,7 @@ import type {
   QuartzComponentProps,
 } from "@quartz-community/types";
 import { classNames } from "../util/lang";
+import { getBasePathFromBaseUrl } from "../note-url";
 import { getRandomNoteCandidates } from "../random-note";
 import style from "./styles/random-note.scss";
 // @ts-expect-error - inline script import handled by Quartz bundler
@@ -15,6 +16,11 @@ export interface RandomNoteOptions {
   includeCurrentPage?: boolean;
 }
 
+const isDevServe = (ctx: unknown): boolean => {
+  const argv = (ctx as { argv?: { serve?: boolean } } | undefined)?.argv;
+  return argv?.serve === true;
+};
+
 const dieDots = Array.from({ length: 9 }, (_, index) => (
   <span class={`random-note-dot random-note-dot-${index + 1}`} />
 ));
@@ -24,6 +30,9 @@ export default ((opts?: RandomNoteOptions) => {
 
   const Component: QuartzComponent = (props: QuartzComponentProps) => {
     const notes = getRandomNoteCandidates(props.allFiles, props.fileData?.slug, includeCurrentPage);
+    // Quartz serves the site from the root during `quartz serve`, so the configured
+    // baseUrl subpath must not be prefixed in that mode.
+    const basePath = isDevServe(props.ctx) ? "" : getBasePathFromBaseUrl(props.cfg?.baseUrl);
 
     return (
       <button
@@ -33,6 +42,7 @@ export default ((opts?: RandomNoteOptions) => {
         title={label}
         data-random-note
         data-notes={JSON.stringify(notes)}
+        data-basepath={basePath}
         data-current-slug={props.fileData?.slug}
         data-face="1"
       >

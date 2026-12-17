@@ -7,6 +7,28 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
+// src/note-url.ts
+var stripSlashes = (value) => value.replace(/^\/+/, "").replace(/\/+$/, "");
+var normalizeBasePath = (basePath) => {
+  const trimmed = stripSlashes(basePath);
+  return trimmed.length === 0 ? "" : `/${trimmed}`;
+};
+var toBaseUrl = (baseUrl) => {
+  if (/^https?:\/\//i.test(baseUrl)) return baseUrl;
+  if (baseUrl.startsWith("//")) return `https:${baseUrl}`;
+  if (baseUrl.startsWith("/")) return `https://example.com${baseUrl}`;
+  return `https://${baseUrl}`;
+};
+var getBasePathFromBaseUrl = (baseUrl) => {
+  if (!baseUrl) return "";
+  try {
+    const url = new URL(toBaseUrl(baseUrl));
+    return normalizeBasePath(url.pathname);
+  } catch {
+    return "";
+  }
+};
+
 // src/random-note.ts
 var markdownExtensions = [".md", ".markdown"];
 var excludedSlugPrefixes = ["tag/", "tags/", "folder/", "folders/"];
@@ -51,7 +73,7 @@ var getRandomNoteCandidates = (allFiles, currentSlug, includeCurrentPage = false
 var random_note_default = '.random-note {\n  align-items: center;\n  background: transparent;\n  border: 0;\n  color: var(--darkgray);\n  cursor: pointer;\n  display: inline-flex;\n  height: 2rem;\n  justify-content: center;\n  padding: 0;\n  width: 2rem;\n}\n.random-note:hover, .random-note:focus-visible {\n  color: var(--secondary);\n}\n.random-note:focus-visible {\n  outline: 2px solid currentColor;\n  outline-offset: 2px;\n}\n.random-note:disabled {\n  cursor: not-allowed;\n  opacity: 0.45;\n}\n\n.random-note-die {\n  border: 1.75px solid currentColor;\n  border-radius: 4px;\n  box-sizing: border-box;\n  flex: 0 0 auto;\n  height: 1.25rem;\n  padding: 2px;\n  position: relative;\n  width: 1.25rem;\n}\n\n.random-note-dot {\n  background: currentColor;\n  border-radius: 50%;\n  display: none;\n  height: 3px;\n  left: 50%;\n  position: absolute;\n  top: 50%;\n  transform: translate(-50%, -50%);\n  width: 3px;\n}\n\n.random-note-dot-1 {\n  left: 25%;\n  top: 25%;\n}\n\n.random-note-dot-2 {\n  left: 50%;\n  top: 25%;\n}\n\n.random-note-dot-3 {\n  left: 75%;\n  top: 25%;\n}\n\n.random-note-dot-4 {\n  left: 25%;\n  top: 50%;\n}\n\n.random-note-dot-5 {\n  left: 50%;\n  top: 50%;\n}\n\n.random-note-dot-6 {\n  left: 75%;\n  top: 50%;\n}\n\n.random-note-dot-7 {\n  left: 25%;\n  top: 75%;\n}\n\n.random-note-dot-8 {\n  left: 50%;\n  top: 75%;\n}\n\n.random-note-dot-9 {\n  left: 75%;\n  top: 75%;\n}\n\n.random-note[data-face="1"] .random-note-dot-5,\n.random-note[data-face="2"] .random-note-dot-1,\n.random-note[data-face="2"] .random-note-dot-9,\n.random-note[data-face="3"] .random-note-dot-1,\n.random-note[data-face="3"] .random-note-dot-5,\n.random-note[data-face="3"] .random-note-dot-9,\n.random-note[data-face="4"] .random-note-dot-1,\n.random-note[data-face="4"] .random-note-dot-3,\n.random-note[data-face="4"] .random-note-dot-7,\n.random-note[data-face="4"] .random-note-dot-9,\n.random-note[data-face="5"] .random-note-dot-1,\n.random-note[data-face="5"] .random-note-dot-3,\n.random-note[data-face="5"] .random-note-dot-5,\n.random-note[data-face="5"] .random-note-dot-7,\n.random-note[data-face="5"] .random-note-dot-9,\n.random-note[data-face="6"] .random-note-dot-1,\n.random-note[data-face="6"] .random-note-dot-3,\n.random-note[data-face="6"] .random-note-dot-4,\n.random-note[data-face="6"] .random-note-dot-6,\n.random-note[data-face="6"] .random-note-dot-7,\n.random-note[data-face="6"] .random-note-dot-9 {\n  display: block;\n}';
 
 // src/components/scripts/random-note.inline.ts
-var random_note_inline_default = 'var s="quartz-random-note-pending-face",f=()=>String(Math.floor(Math.random()*6)+1),u=a=>a.replace(/^\\/+/,"").replace(/\\/+$/,""),g=a=>u(a).replace(/\\/index$/,""),l=a=>{let e=a.dataset.notes;if(!e)return[];try{let t=JSON.parse(e);return Array.isArray(t)?t.filter(n=>typeof n.slug=="string"&&n.slug.length>0):[]}catch{return[]}},m=async()=>{try{return new Set(Object.keys(await fetchData))}catch{return null}},h=async a=>{let e=await m();return e?a.filter(t=>e.has(t.slug)):a},p=a=>{let e=g(a.dataset.currentSlug??"");if(e.length===0)return"";let t=u(decodeURIComponent(window.location.pathname));return t===e||!t.endsWith(`/${e}`)?"":`/${t.slice(0,-e.length).replace(/\\/+$/,"")}`},w=(a,e)=>{let t=g(a),n=p(e),o=t.length>0?`${n}/${t}`:`${n}/`;return new URL(o,window.location.origin)},S=async(a,e)=>{let t=w(a,e);if(window.spaNavigate){await window.spaNavigate(t,!1);return}window.location.assign(t)},i=()=>{let a=document.querySelectorAll("[data-random-note]"),e=[],t=sessionStorage.getItem(s);t&&sessionStorage.removeItem(s);for(let n of a){if(t&&(n.dataset.face=t),n.dataset.randomNoteBound==="true")continue;n.dataset.randomNoteBound="true";let o=l(n);n.toggleAttribute("disabled",o.length===0);let c=async()=>{let r=await h(l(n));if(r.length===0)return;let d=r[Math.floor(Math.random()*r.length)];d&&(sessionStorage.setItem(s,f()),await S(d.slug,n))};n.addEventListener("click",c),e.push(()=>n.removeEventListener("click",c))}window.addCleanup&&window.addCleanup(()=>e.forEach(n=>n()))};typeof document<"u"&&(i(),document.addEventListener("nav",i),document.addEventListener("render",i));\n';
+var random_note_inline_default = 'var s=t=>t.replace(/^\\/+/,"").replace(/\\/+$/,""),d=t=>s(t).replace(/\\/index$/,""),m=t=>{let e=d(t);return e==="index"?"":e},g=t=>{let e=s(t);return e.length===0?"":`/${e}`};var p=(t,e)=>{let n=d(t);if(n.length===0)return"";let r=s(decodeURIComponent(e));return r===n||!r.endsWith(`/${n}`)?"":g(r.slice(0,-n.length))},l=t=>{let e=t.bodyBasePath??t.buttonBasePath,n=e!==void 0?g(e):p(t.currentSlug??"",t.currentPath??""),r=m(t.slug);return r.length>0?`${n}/${r}`:`${n}/`};var o="quartz-random-note-pending-face",w=()=>String(Math.floor(Math.random()*6)+1),h=t=>{let e=t.dataset.notes;if(!e)return[];try{let n=JSON.parse(e);return Array.isArray(n)?n.filter(r=>typeof r.slug=="string"&&r.slug.length>0):[]}catch{return[]}},y=async()=>{try{return new Set(Object.keys(await fetchData))}catch{return null}},N=async t=>{let e=await y();return e?t.filter(n=>e.has(n.slug)):t},P=(t,e)=>{let n=l({slug:t,buttonBasePath:e.dataset.basepath,bodyBasePath:document.body?.dataset.basepath,currentSlug:e.dataset.currentSlug??"",currentPath:window.location.pathname});return new URL(n,window.location.origin)},S=async(t,e)=>{let n=P(t,e);if(window.spaNavigate){await window.spaNavigate(n,!1);return}window.location.assign(n)},i=()=>{let t=document.querySelectorAll("[data-random-note]"),e=[],n=sessionStorage.getItem(o);n&&sessionStorage.removeItem(o);for(let r of t){if(n&&(r.dataset.face=n),r.dataset.randomNoteBound==="true")continue;r.dataset.randomNoteBound="true";let f=h(r);r.toggleAttribute("disabled",f.length===0);let c=async()=>{let a=await N(h(r));if(a.length===0)return;let u=a[Math.floor(Math.random()*a.length)];u&&(sessionStorage.setItem(o,w()),await S(u.slug,r))};r.addEventListener("click",c),e.push(()=>r.removeEventListener("click",c))}window.addCleanup&&window.addCleanup(()=>e.forEach(r=>r()))};typeof document<"u"&&(i(),document.addEventListener("nav",i),document.addEventListener("render",i));\n';
 var l;
 l = { __e: function(n2, l2, u3, t2) {
   for (var i2, o2, r2; l2 = l2.__; ) if ((i2 = l2.__c) && !i2.__) try {
@@ -74,11 +96,16 @@ function u2(e2, t2, n2, o2, i2, u3) {
 }
 
 // src/components/RandomNote.tsx
+var isDevServe = (ctx) => {
+  const argv = ctx?.argv;
+  return argv?.serve === true;
+};
 var dieDots = Array.from({ length: 9 }, (_, index) => /* @__PURE__ */ u2("span", { class: `random-note-dot random-note-dot-${index + 1}` }));
 var RandomNote_default = ((opts) => {
   const { className = "", label = "Open a random note", includeCurrentPage = false } = opts ?? {};
   const Component = (props) => {
     const notes = getRandomNoteCandidates(props.allFiles, props.fileData?.slug, includeCurrentPage);
+    const basePath = isDevServe(props.ctx) ? "" : getBasePathFromBaseUrl(props.cfg?.baseUrl);
     return /* @__PURE__ */ u2(
       "button",
       {
@@ -88,6 +115,7 @@ var RandomNote_default = ((opts) => {
         title: label,
         "data-random-note": true,
         "data-notes": JSON.stringify(notes),
+        "data-basepath": basePath,
         "data-current-slug": props.fileData?.slug,
         "data-face": "1",
         children: /* @__PURE__ */ u2("span", { class: "random-note-die", "aria-hidden": "true", children: dieDots })

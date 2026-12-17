@@ -1,3 +1,5 @@
+import { resolveNotePath } from "../../note-url";
+
 type RandomNoteCandidate = {
   slug: string;
   title: string;
@@ -6,10 +8,6 @@ type RandomNoteCandidate = {
 const pendingFaceStorageKey = "quartz-random-note-pending-face";
 
 const rollDie = () => String(Math.floor(Math.random() * 6) + 1);
-
-const stripSlashes = (value: string) => value.replace(/^\/+/, "").replace(/\/+$/, "");
-
-const cleanSlug = (slug: string) => stripSlashes(slug).replace(/\/index$/, "");
 
 const parseNotes = (button: HTMLElement): RandomNoteCandidate[] => {
   const rawNotes = button.dataset.notes;
@@ -40,21 +38,14 @@ const filterContentNotes = async (notes: RandomNoteCandidate[]) => {
   return notes.filter((note) => contentSlugs.has(note.slug));
 };
 
-const getSitePathPrefix = (button: HTMLElement) => {
-  const currentSlug = cleanSlug(button.dataset.currentSlug ?? "");
-  if (currentSlug.length === 0) return "";
-
-  const currentPath = stripSlashes(decodeURIComponent(window.location.pathname));
-  if (currentPath === currentSlug) return "";
-  if (!currentPath.endsWith(`/${currentSlug}`)) return "";
-
-  return `/${currentPath.slice(0, -currentSlug.length).replace(/\/+$/, "")}`;
-};
-
 const slugToUrl = (slug: string, button: HTMLElement) => {
-  const targetSlug = cleanSlug(slug);
-  const prefix = getSitePathPrefix(button);
-  const path = targetSlug.length > 0 ? `${prefix}/${targetSlug}` : `${prefix}/`;
+  const path = resolveNotePath({
+    slug,
+    buttonBasePath: button.dataset.basepath,
+    bodyBasePath: document.body?.dataset.basepath,
+    currentSlug: button.dataset.currentSlug ?? "",
+    currentPath: window.location.pathname,
+  });
   return new URL(path, window.location.origin);
 };
 

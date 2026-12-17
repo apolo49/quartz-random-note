@@ -50,4 +50,6 @@ RandomNote({
 
 The note target is selected with `Math.random()` from the Markdown content-page candidate list rendered by Quartz for the current page. The die face is also selected with `Math.random()`, then rendered after the destination page loads.
 
+Destination links include the Quartz `baseUrl` subpath (for example, `username.github.io/quartz`), so random notes work when the site is deployed under a path prefix. During `quartz serve`, the subpath is omitted because the dev server serves the site from the root.
+
 The button uses `currentColor`, `var(--darkgray)`, and `var(--secondary)` so its color behavior follows the same light/dark theme variable changes used by nearby Quartz controls.
