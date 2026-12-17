@@ -6,6 +6,12 @@ describe("getBasePathFromBaseUrl", () => {
     expect(getBasePathFromBaseUrl("username.github.io/quartz")).toBe("/quartz");
   });
 
+  it("extracts the subpath from a GitHub Pages project baseUrl", () => {
+    expect(getBasePathFromBaseUrl("apolo49.github.io/before-the-start-dnd-campaign-notes")).toBe(
+      "/before-the-start-dnd-campaign-notes",
+    );
+  });
+
   it("tolerates a protocol and a trailing slash", () => {
     expect(getBasePathFromBaseUrl("https://username.github.io/quartz/")).toBe("/quartz");
   });
@@ -73,6 +79,17 @@ describe("resolveNotePath", () => {
         currentPath: "/quartz/notes/alpha",
       }),
     ).toBe("/quartz/");
+  });
+
+  it("keeps the GitHub Pages base path when linking from the home page", () => {
+    expect(
+      resolveNotePath({
+        slug: "notes/beta",
+        buttonBasePath: "/before-the-start-dnd-campaign-notes",
+        currentSlug: "index",
+        currentPath: "/before-the-start-dnd-campaign-notes/",
+      }),
+    ).toBe("/before-the-start-dnd-campaign-notes/notes/beta");
   });
 
   it("normalizes a trailing slash on the base path", () => {
